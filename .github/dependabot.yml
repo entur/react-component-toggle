@@ -1,32 +1,158 @@
-# All deps in this repo are pinned to exact versions (no ^ or ~) except for
-# peerDependencies. Dependabot preserves the existing range style, so it
-# keeps writing exact versions on bumps as long as package.json stays exact.
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-#
-# This is a pnpm workspace with a single root pnpm-lock.yaml. Dependabot must
-# target only the root ("/"): it discovers every workspace member package.json
-# from the root manifest and updates them together with the one lockfile in a
-# single PR. Listing the packages/* directories separately made Dependabot bump
-# a sub-package package.json without a lockfile to update, producing PRs whose
-# lockfile was out of sync -> CI's frozen-lockfile install failed every time.
-
+# Minor and patch updates come as one PR per ecosystem (group minor-and-patch).
+# Freyja merges a group only if it would merge each update in it alone.
+# Majors, security updates, @types/* (no release notes), docker, helm and
+# terraform get one PR per dependency.
+# 4 day cooldown, except for the Entur packages listed under exclude.
+# Same file in every repo: comment out the ecosystems the repo does not use.
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    groups:
-      npm-all:
-        patterns:
-          - "*"
-
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    open-pull-requests-limit: 100
     groups:
-      actions-all:
-        patterns:
-          - "*"
+      minor-and-patch:
+        applies-to: "version-updates"
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    cooldown:
+      default-days: 4
+      exclude: ["entur/*"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  #   - package-ecosystem: "gradle"
+  #     directories: ["/"]
+  #     schedule:
+  #       interval: "weekly"
+  #       day: "monday"
+  #       time: "06:00"
+  #       timezone: "Europe/Oslo"
+  #     open-pull-requests-limit: 100
+  #     groups:
+  #       minor-and-patch:
+  #         applies-to: "version-updates"
+  #         patterns: ["*"]
+  #         update-types: ["minor", "patch"]
+  #     cooldown:
+  #       default-days: 4
+  #       exclude: ["org.entur*", "org.rutebanken*"]
+  #     commit-message:
+  #       prefix: "chore"
+  #       include: "scope"
+
+  #   - package-ecosystem: "maven"
+  #     directories: ["/"]
+  #     schedule:
+  #       interval: "weekly"
+  #       day: "monday"
+  #       time: "06:00"
+  #       timezone: "Europe/Oslo"
+  #     open-pull-requests-limit: 100
+  #     groups:
+  #       minor-and-patch:
+  #         applies-to: "version-updates"
+  #         patterns: ["*"]
+  #         update-types: ["minor", "patch"]
+  #     cooldown:
+  #       default-days: 4
+  #       exclude: ["org.entur*", "org.rutebanken*"]
+  #     commit-message:
+  #       prefix: "chore"
+  #       include: "scope"
+
+  - package-ecosystem: "npm"
+    # pnpm workspace with one lock file at the root: list only "/". With the
+    # packages/* directories, Dependabot changed package.json but not the lock file.
+    directories: ["/"]
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Oslo"
+    open-pull-requests-limit: 100
+    groups:
+      minor-and-patch:
+        applies-to: "version-updates"
+        patterns: ["*"]
+        exclude-patterns: ["@types/*"]
+        update-types: ["minor", "patch"]
+    cooldown:
+      default-days: 4
+      exclude: ["@entur/*"]
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  #   - package-ecosystem: "bun"
+  #     directories: ["/"]
+  #     schedule:
+  #       interval: "weekly"
+  #       day: "monday"
+  #       time: "06:00"
+  #       timezone: "Europe/Oslo"
+  #     open-pull-requests-limit: 100
+  #     groups:
+  #       minor-and-patch:
+  #         applies-to: "version-updates"
+  #         patterns: ["*"]
+  #         exclude-patterns: ["@types/*"]
+  #         update-types: ["minor", "patch"]
+  #     cooldown:
+  #       default-days: 4
+  #       exclude: ["@entur/*"]
+  #     commit-message:
+  #       prefix: "chore"
+  #       include: "scope"
+
+  #   - package-ecosystem: "docker"
+  #     directories: ["/", "/[!.]*"]
+  #     schedule:
+  #       interval: "weekly"
+  #       day: "monday"
+  #       time: "06:00"
+  #       timezone: "Europe/Oslo"
+  #     open-pull-requests-limit: 100
+  #     cooldown:
+  #       default-days: 4
+  #     commit-message:
+  #       prefix: "chore"
+  #       include: "scope"
+
+  #   - package-ecosystem: "helm"
+  #     directories: ["/helm/*"]
+  #     schedule:
+  #       interval: "weekly"
+  #       day: "monday"
+  #       time: "06:00"
+  #       timezone: "Europe/Oslo"
+  #     open-pull-requests-limit: 100
+  #     cooldown:
+  #       default-days: 4
+  #       exclude: ["common"]
+  #     commit-message:
+  #       prefix: "chore"
+  #       include: "scope"
+
+  #   - package-ecosystem: "terraform"
+  #     directories: ["/terraform"]
+  #     schedule:
+  #       interval: "weekly"
+  #       day: "monday"
+  #       time: "06:00"
+  #       timezone: "Europe/Oslo"
+  #     open-pull-requests-limit: 100
+  #     # entur/terraform-google-cloud-storage needs kubernetes ~> 2.0.
+  #     ignore:
+  #       - dependency-name: "hashicorp/kubernetes"
+  #         update-types: ["version-update:semver-major"]
+  #     cooldown:
+  #       default-days: 4
+  #     commit-message:
+  #       prefix: "chore"
+  #       include: "scope"

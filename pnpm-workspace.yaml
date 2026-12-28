@@ -1,5 +1,7 @@
 packages:
   - 'packages/*'
 
+strictDepBuilds: true
+
 allowBuilds:
   esbuild: true

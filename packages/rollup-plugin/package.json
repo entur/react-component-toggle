@@ -18,7 +18,7 @@
     "rollup": "^4.0.0"
   },
   "devDependencies": {
-    "@types/node": "26.1.2",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "4.1.10",
     "@vitest/ui": "4.1.10",
     "rollup": "4.62.3",
